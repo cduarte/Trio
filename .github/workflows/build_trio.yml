@@ -230,7 +230,7 @@ jobs:
   build:
     name: Build
     needs: [check_status]
-    runs-on: xcode-27
+    runs-on: namespace-profile-trio
     permissions:
       contents: write
     outputs:
@@ -249,7 +249,17 @@ jobs:
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
       - name: Select Xcode version
-        run: "sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer"
+        run: |
+          for x in Xcode_27.0 Xcode_27 Xcode_27.0.0; do
+            if [ -d "/Applications/$x.app" ]; then
+              sudo xcode-select --switch "/Applications/$x.app/Contents/Developer"
+              xcodebuild -version
+              exit 0
+            fi
+          done
+          ls -d /Applications/Xcode*.app
+          echo "::error::Xcode 27.0 not found"
+          exit 1
       
       - name: Checkout Repo for building
         uses: actions/checkout@v5
